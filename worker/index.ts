@@ -26,7 +26,9 @@ type KV = {
 };
 type PhotoRef = { key: string; type: string; size: number };
 type Point = { x: number; y: number; z: number; name?: string };
-type Item = { id: string; title: string; story: string; date: string; point: Point; photo: PhotoRef };
+/** Who uploaded the photo. Administrator-only: never included in the public photo list. */
+type Contributor = { name: string; itsc: string };
+type Item = { id: string; title: string; story: string; date: string; point: Point; photo: PhotoRef; contributor?: Contributor };
 type Row = { id: string; payload: string; revision: number; hidden: number };
 
 class APIError extends Error {
@@ -58,6 +60,14 @@ function date(value: unknown): string {
     if (!m || !d || d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) throw new APIError(400, 'Invalid date');
   }
   return v;
+}
+function contributor(value: unknown): Contributor {
+  const o = (value ?? {}) as Record<string, unknown>;
+  const name = typeof o.name === 'string' ? o.name.trim() : '';
+  if (!name || name.length > 80) throw new APIError(400, 'Enter your name.');
+  const local = (typeof o.itsc === 'string' ? o.itsc : '').trim().toLowerCase().replace(/@connect\.ust\.hk$/, '');
+  if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(local)) throw new APIError(400, 'Enter a valid ITSC username (ending in @connect.ust.hk).');
+  return { name, itsc: local + '@connect.ust.hk' };
 }
 /** Checks the file signature (not the client's claimed type) and stores the bytes in KV. */
 async function storePhoto(env: Env, file: unknown): Promise<PhotoRef> {
@@ -93,6 +103,10 @@ async function checkUpload(env: Env, ip: string) {
 const photoUrl = (r: Row) => `/api/photos/${r.id}?v=${r.revision}`;
 const blobUrl = (p: PhotoRef | string | undefined) => (typeof p === 'object' && p ? `/api/blobs/${p.key}` : p);
 const parse = (r: Row) => JSON.parse(r.payload) as Item;
+const publicItem = (r: Row) => {
+  const { contributor: _private, ...item } = parse(r);
+  return { ...item, revision: r.revision, photo: photoUrl(r) };
+};
 async function getMemory(env: Env, id: unknown): Promise<Row> {
   const r = typeof id === 'string' ? await env.DB.prepare('SELECT * FROM memories WHERE id=?').bind(id).first<Row>() : null;
   if (!r) throw new APIError(404, 'Photo not found');
@@ -138,7 +152,7 @@ async function handleGet(env: Env, request: Request, path: string): Promise<Resp
   if (path === '/api/memories') {
     // List carries text + a photo URL only; images are fetched (and cached) one by one.
     const { results } = await env.DB.prepare('SELECT * FROM memories WHERE hidden=0 ORDER BY rowid DESC').all<Row>();
-    return json(200, results.map(r => ({ ...parse(r), revision: r.revision, photo: photoUrl(r) })));
+    return json(200, results.map(publicItem));
   }
   let m = /^\/api\/photos\/([0-9A-Za-z-]{1,64})$/.exec(path);
   if (m) {
@@ -195,7 +209,7 @@ async function handlePost(env: Env, request: Request, path: string): Promise<Res
   if (path === '/api/modifications') throw new APIError(410, 'Visitor change requests are disabled. Please contact an administrator.');
   const { data: d, photo } = await body(request);
   if (path === '/api/memories') {
-    const fields = { title: text(d.title, 80, true), story: text(d.story ?? '', 2000), date: date(d.date), point: point(d.point) };
+    const fields = { title: text(d.title, 80, true), story: text(d.story ?? '', 2000), date: date(d.date), point: point(d.point), contributor: contributor(d.contributor) };
     const ip = await ipHash(request);
     await checkUpload(env, ip);
     const item: Item = { id: crypto.randomUUID(), ...fields, photo: await storePhoto(env, photo) };

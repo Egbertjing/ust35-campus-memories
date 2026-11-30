@@ -12,3 +12,9 @@ export function validMemoryDate(value: string): boolean {
   const leap=y%4===0&&(y%100!==0||y%400===0);
   return d <= [31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
 }
+/** Contributor's ITSC account: accepts "username" or "username@connect.ust.hk"; returns the full address or null. */
+export const ITSC_DOMAIN = '@connect.ust.hk';
+export function normalizeItsc(value: string): string | null {
+  const local = value.trim().toLowerCase().replace(/@connect\.ust\.hk$/, '');
+  return /^[a-z0-9][a-z0-9._-]{0,63}$/.test(local) ? local + ITSC_DOMAIN : null;
+}
