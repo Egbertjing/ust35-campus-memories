@@ -65,9 +65,10 @@ function contributor(value: unknown): Contributor {
   const o = (value ?? {}) as Record<string, unknown>;
   const name = typeof o.name === 'string' ? o.name.trim() : '';
   if (!name || name.length > 80) throw new APIError(400, 'Enter your name.');
-  const local = (typeof o.itsc === 'string' ? o.itsc : '').trim().toLowerCase().replace(/@connect\.ust\.hk$/, '');
-  if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(local)) throw new APIError(400, 'Enter a valid ITSC username (ending in @connect.ust.hk).');
-  return { name, itsc: local + '@connect.ust.hk' };
+  // Students: @connect.ust.hk, staff: @ust.hk. A bare username is taken as a student account.
+  const m = /^([a-z0-9][a-z0-9._-]{0,63})(@connect\.ust\.hk|@ust\.hk)?$/.exec((typeof o.itsc === 'string' ? o.itsc : '').trim().toLowerCase());
+  if (!m) throw new APIError(400, 'Enter a valid ITSC account (ending in @connect.ust.hk or @ust.hk).');
+  return { name, itsc: m[1] + (m[2] || '@connect.ust.hk') };
 }
 /** Checks the file signature (not the client's claimed type) and stores the bytes in KV. */
 async function storePhoto(env: Env, file: unknown): Promise<PhotoRef> {
