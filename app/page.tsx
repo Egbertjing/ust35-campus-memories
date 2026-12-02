@@ -150,6 +150,32 @@ export default function Home() {
     return () => window.removeEventListener('keydown', handleEscape);
   }, [closePanel, pickMode]);
 
+  // A trackpad pinch (sent as ctrl + wheel) over a button, pin or label would zoom the whole page instead of the map:
+  // the layout stays put while the visible area shifts, so the centred bottom buttons end up off to one side.
+  // Keep the page at 1:1 and pass the pinch to the 3D view. Browser zoom (Cmd/Ctrl +/-) is untouched.
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey || e.target instanceof HTMLCanvasElement) return;
+      e.preventDefault();
+      const target = e.target instanceof Element ? e.target : null;
+      // Dialogs and side panels are not the map: block the page zoom there, but do not move the camera.
+      if (target?.closest('dialog,aside,.explorer-panel,#campus-explorer-panel')) return;
+      document.querySelector('.campus-app canvas')?.dispatchEvent(
+        new WheelEvent('wheel', { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, clientX: e.clientX, clientY: e.clientY, ctrlKey: true, bubbles: true, cancelable: true }),
+      );
+    };
+    // Safari reports pinches as gesture events.
+    const onGesture = (e: Event) => e.preventDefault();
+    window.addEventListener('wheel', onWheel, { passive: false });
+    document.addEventListener('gesturestart', onGesture);
+    document.addEventListener('gesturechange', onGesture);
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      document.removeEventListener('gesturestart', onGesture);
+      document.removeEventListener('gesturechange', onGesture);
+    };
+  }, []);
+
   useEffect(() => {
     let disposed = false;
     setReady(false);
