@@ -495,7 +495,7 @@ export async function createCampusScene(
       for(const item of d.items){
         const button=document.createElement('button');button.className='memory-saved-marker';button.type='button';
         button.setAttribute('aria-label',`View photo: ${item.title}`);
-        const img=document.createElement('img');img.src=item.photo;img.alt='';img.draggable=false;
+        const img=document.createElement('img');img.decoding='async';img.src=item.thumb||item.photo;img.alt='';img.draggable=false;
         const label=document.createElement('span');label.textContent=item.title;
         const badge=document.createElement('b');badge.textContent='▣';badge.setAttribute('aria-hidden','true');
         button.appendChild(img);button.appendChild(badge);button.appendChild(label);host.appendChild(button);

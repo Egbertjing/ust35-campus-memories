@@ -1,7 +1,9 @@
-/** Shared client validation, matching server restrictions. */
+/** Client check of the chosen file, before it is resized. The server re-checks the uploaded bytes. */
 export function validatePhoto(file: Pick<File, 'type' | 'size'>): string | null {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return 'Choose a JPG, PNG or WebP image.';
-  if (file.size <= 0 || file.size > 8 * 1024 * 1024) return 'Choose an image between 1 byte and 8 MB.';
+  // The original may be large (phone cameras produce 5 to 15 MB): it is resized in the browser before upload.
+  if (file.size <= 0) return 'This file is empty. Please choose another photo.';
+  if (file.size > 40 * 1024 * 1024) return 'This file is over 40 MB. Please choose a smaller photo.';
   return null;
 }
 export function validMemoryDate(value: string): boolean {

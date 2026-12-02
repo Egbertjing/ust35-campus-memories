@@ -8,3 +8,5 @@ CREATE TABLE IF NOT EXISTS blobs(key TEXT PRIMARY KEY,type TEXT NOT NULL,size IN
 CREATE TABLE IF NOT EXISTS uploads(ip TEXT NOT NULL,ts INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS uploads_ts ON uploads(ts);
 CREATE INDEX IF NOT EXISTS uploads_ip_ts ON uploads(ip,ts);
+-- Small JPEG preview per stored photo (same key as blobs), made in the visitor's browser; used for map pins and the gallery.
+CREATE TABLE IF NOT EXISTS thumbs(key TEXT PRIMARY KEY,data BLOB NOT NULL);

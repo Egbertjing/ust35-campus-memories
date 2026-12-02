@@ -13,11 +13,13 @@ One Cloudflare Worker (`worker/index.ts`, config in `wrangler.jsonc`):
 - **API** (`/api/*`): the same endpoints as the original Python server (`/api/memories`, `/api/photos/<id>`, `/api/admin/*`).
 - **D1 database `ust35-memories`**: photo text, location, version history, upload log (schema: `worker/schema.sql`).
 - **KV namespace `ust35-photos`**: the photo files (one key per uploaded image; versions share keys).
+  A small preview of each photo (about 20 KB, made in the browser) is kept in D1 and used for map pins and the gallery.
 - **Secret `ADMIN_KEY`**: the moderation key (set with `npx wrangler secret put ADMIN_KEY`; never commit it).
 
 Free-plan limits that matter: KV 1 GB storage and 1,000 writes per day, so the site caps uploads at 800 per day
 (`UPLOAD_GLOBAL_DAY`) and storage at 950 MB (`MAX_STORE_BYTES`); per-network limits are 20 per 10 minutes and 80 per day.
-Photos are re-encoded in the browser to JPEG, max 2048 px, with location metadata removed.
+Photos are re-encoded in the browser to JPEG, max 2048 px, with location metadata removed; originals up to 40 MB are accepted
+because only the resized copy is uploaded. The server checks the uploaded bytes again (format, pixel size, 8 MB).
 
 The 31 MB 3D model is over the 25 MiB Workers file limit, so it is stored as two parts in `public/model/` and joined
 in the browser when someone presses download.
@@ -34,7 +36,7 @@ npm run deploy:cf             # build + deploy the main site to Cloudflare
 
 ```bash
 npx wrangler d1 export ust35-memories --remote --output backup.sql   # text, locations, history
-python3 scripts/sync-photo-snapshot.py                              # current photos into public/memories (commit them)
+python3 scripts/sync-photo-snapshot.py                              # current public photos into snapshot-photos/ (not deployed)
 ```
 
 ## Development

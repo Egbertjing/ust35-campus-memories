@@ -1,5 +1,5 @@
 'use client';
-import {validMemoryDate} from '@/lib/memory-validation';
+import {validMemoryDate,validatePhoto} from '@/lib/memory-validation';
 import {useEffect,useRef,useState} from 'react';
 import {preparePhoto,postWithPhoto} from '@/lib/photo-upload';
 type Photo={id:string;title:string;story:string;date:string;photo:string;point:{x:number;y:number;z:number;name?:string};revision?:number;hidden?:boolean;contributor?:{name:string;itsc:string}};
@@ -8,7 +8,7 @@ type Version={revision:number;payload:Photo;hidden:number;created:string;action:
 const kinds:Record<string,string>={edit:'Edit text',replace:'Replace photo',move:'Move location',hide:'Request hide / removal'};
 const editKinds:Record<string,string>={edit:'Edit text and date',replace:'Replace photo',move:'Move location',hide:'Hide (recoverable)'};
 async function call(path:string,body?:object,key?:string){const r=await fetch(path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json'}:{}),...(key?{Authorization:'Bearer '+key}:{})},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json() as any;if(!r.ok)throw Error(d.error||'Operation failed');return d;}
-function checkPhoto(file:File|null):File{if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Choose a JPG, PNG or WebP image under 8 MB');return file;}
+function checkPhoto(file:File|null):File{if(!file)throw Error('Choose a JPG, PNG or WebP image.');const invalid=validatePhoto(file);if(invalid)throw Error(invalid);return file;}
 // Administrator key for direct edits: kept in memory for this page only (never stored), cleared on reload.
 let editKey='';
 export function MemoryAdminEdit({memory}:{memory:Photo}){
