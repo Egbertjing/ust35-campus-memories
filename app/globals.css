@@ -2225,3 +2225,31 @@ a.memory-add-cta{text-decoration:none}
 .review-contributor a{color:#8af2d8}
 .compose-itsc select{flex:none;padding:0 26px 0 10px;border:1px solid #8bc9cb44;border-left:0;border-radius:0 10px 10px 0;background:#ffffff0d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239fe9d9' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;color:#cfe6ee;font-size:14px;appearance:none;-webkit-appearance:none;color-scheme:dark;cursor:pointer}
 .compose-itsc select:focus{outline:none;border-color:#7ce5d4}
+
+/* ── Bottom buttons centred on the visible map, not the window (2026-12-02) ──
+   With the Explore panel open on the left (or the Memories panel on the right) the map that is left over
+   is off-centre, so buttons centred on the window looked pushed to one side. --dock-shift moves the
+   Add button, the two dock cards and the location hint to the middle of the free area. It grows with the
+   window so the cards never run into the "Drag to rotate" hint at the bottom right. */
+.campus-app{--dock-shift:0px}
+@media(min-width:901px){
+ /* Explore panel open: it covers the left 344px, so the free area's middle is 172px to the right.
+    On narrower windows the shift is held back so the cards stay clear of the compass at the bottom right. */
+ .campus-app:has(.scene-shell.panel-open):not(:has(.memory-panel)){--dock-shift:clamp(0px,calc(50vw - 340px),172px)}
+}
+@media(min-width:1101px){
+ /* Memories panel open on the right (the Explore panel is hidden then): middle of the area to its left. */
+ .campus-app:has(.memory-panel){--dock-shift:-200px}
+}
+@media(min-width:1200px) and (max-width:1479px){
+ /* Not enough room for both the shifted cards and the bottom-right "Drag to rotate" hint. */
+ .campus-app:has(.scene-shell.panel-open) .scene-footer{visibility:hidden}
+}
+@media(min-width:901px){
+ .memory-add-cta,.memory-hint{left:calc(50% + var(--dock-shift))}
+ .memory-tour-launch{left:calc(50% - 244px + var(--dock-shift))!important}
+ .memory-launch{left:calc(50% + 8px + var(--dock-shift))!important}
+}
+.memory-add-cta{transition:left .42s cubic-bezier(.4,0,.2,1),transform .18s ease,box-shadow .18s ease}
+.memory-tour-launch,.memory-launch{transition:left .42s cubic-bezier(.4,0,.2,1),transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+@media(prefers-reduced-motion:reduce){.memory-add-cta,.memory-tour-launch,.memory-launch{transition:none}}
