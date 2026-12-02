@@ -2,7 +2,7 @@
 //   npm run build:cf && npx wrangler deploy
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ust35-campus-memories",
+  "name": "msss",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {

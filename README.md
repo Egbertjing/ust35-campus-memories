@@ -2,8 +2,10 @@
 
 A 3D map of the HKUST Clear Water Bay campus where people pin their campus photos, built for the university's 35th anniversary.
 
-**Site: https://ust35-campus-memories.ust35-campus-memories.workers.dev** (Cloudflare Workers, free plan).
+**Site: https://msss.ust35-campus-memories.workers.dev** (Cloudflare Workers, free plan).
 Everything runs on Cloudflare; this repository is the source code plus a photo snapshot for backup.
+The earlier address (`ust35-campus-memories.….workers.dev`) is a second, tiny Worker that only redirects here
+(`worker/redirect.ts`, deployed with `npx wrangler deploy -c wrangler.redirect.jsonc`).
 
 ## How the main site works
 

@@ -1,0 +1,7 @@
+// Old address -> new address redirect (see worker/redirect.ts). No data bindings on purpose.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ust35-campus-memories",
+  "main": "worker/redirect.ts",
+  "compatibility_date": "2026-11-01"
+}

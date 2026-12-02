@@ -1,7 +1,7 @@
 """Refresh the offline photo snapshot (snapshot-photos/, not deployed) from the live Cloudflare site.
 Usage: python3 scripts/sync-photo-snapshot.py [site-url]"""
 import json,sys,urllib.request,pathlib
-SITE=(sys.argv[1] if len(sys.argv)>1 else 'https://ust35-campus-memories.ust35-campus-memories.workers.dev').rstrip('/')
+SITE=(sys.argv[1] if len(sys.argv)>1 else 'https://msss.ust35-campus-memories.workers.dev').rstrip('/')
 # Cloudflare rejects the default Python user agent.
 open_url=lambda path,t:urllib.request.urlopen(urllib.request.Request(SITE+path,headers={'User-Agent':'ust35-snapshot-sync/1.0'}),timeout=t)
 folder=pathlib.Path(__file__).resolve().parent.parent/'snapshot-photos';folder.mkdir(exist_ok=True)
